@@ -846,3 +846,1688 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .project-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .project-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    /* ===== 교사용 실시간 제출함 레이아웃 ===== */
+    .inbox-body {
+      padding: 0;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .inbox-sidebar {
+      width: 300px;
+      border-right: 1px solid var(--border);
+      background: #f8fafc;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .inbox-item {
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .inbox-item:hover {
+      border-color: #a5b4fc;
+      background: #f5f7ff;
+    }
+
+    .inbox-item.active {
+      border-color: var(--primary);
+      background: #eef2ff;
+    }
+
+    .inbox-item-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .inbox-item-title {
+      font-size: 0.8rem;
+      color: #475569;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inbox-item-time {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .inbox-preview-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: #ffffff;
+    }
+
+    .inbox-preview-bar {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .inbox-preview-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inbox-iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #ffffff;
+    }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed;
+      bottom: 64px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 300;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 반응형 (모바일/태블릿) */
+    @media (max-width: 960px) {
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+      }
+
+      .header {
+        padding: 10px 12px;
+      }
+
+      .divider {
+        display: none;
+      }
+
+      .preset-group {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      .workspace {
+        flex-direction: column;
+        padding: 10px;
+      }
+
+      .editor-pane {
+        height: 400px;
+        flex: none;
+      }
+
+      .preview-pane {
+        height: 420px;
+        flex: none;
+      }
+
+      .tip-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        padding: 12px 14px;
+      }
+
+      .inbox-body {
+        flex-direction: column;
+      }
+
+      .inbox-sidebar {
+        width: 100%;
+        height: 180px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 헤더 -->
+  <header class="header">
+    <!-- 1줄: 브랜드 + 저장/제출/교사 툴바 -->
+    <div class="header-row">
+      <div class="brand">
+        <span class="brand-icon">&lt;/&gt;</span>
+        <span>코린이 HTML/CSS 놀이터</span>
+        <span class="brand-badge">자동 임시저장 ON</span>
+        <span class="sync-badge" id="syncBadge">🔄 실시간 연결 중...</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-soft" id="openSaveBtn" title="현재 작품을 내 작품함에 저장합니다">💾 저장하기</button>
+        <button class="btn" id="openGalleryBtn" title="저장해 둔 작품 목록을 봅니다">
+          📂 내 작품함 <span class="count-badge" id="savedCount">0</span>
+        </button>
+        <button class="btn" id="exportBtn" title="현재 코드를 하나의 .html 파일로 다운로드합니다">⬇ 파일로 내보내기</button>
+        <button class="btn" id="importBtn" title="내 컴퓨터의 .html 파일을 에디터로 올립니다">⬆ 파일 올리기</button>
+        <button class="btn btn-success" id="openSubmitBtn" title="작성한 작품을 선생님께 실시간으로 제출합니다">🚀 제출하기</button>
+        <button class="btn btn-primary" id="openTeacherBtn" title="교사용 미션 제어 및 제출함">👩‍🏫 교사 모드</button>
+        <input type="file" id="importFileInput" accept=".html,.htm" style="display: none;" />
+      </div>
+    </div>
+
+    <!-- 2줄: 예제 선택 + 실행/초기화 컨트롤 -->
+    <div class="header-row">
+      <div class="preset-group" role="tablist" aria-label="예제 선택">
+        <button class="preset-btn active" data-preset="card">1. 자기소개 카드</button>
+        <button class="preset-btn" data-preset="button">2. 마우스 반응 버튼</button>
+        <button class="preset-btn" data-preset="fanpage">3. 최애 팬페이지</button>
+      </div>
+
+      <div class="controls">
+        <label class="toggle-wrap" title="코드를 칠 때마다 오른쪽 화면에 바로 반영합니다">
+          <input type="checkbox" id="autoRunToggle" checked />
+          <span class="toggle-track"></span>
+          <span>자동 반영</span>
+        </label>
+        <button class="btn btn-primary" id="runBtn">▶ 실행</button>
+        <button class="btn" id="resetBtn">↺ 초기화</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 실시간 미션 바 (김코딩 소개 카드 미션 1~10) -->
+  <nav class="mission-bar" aria-label="미션 단계 선택">
+    <span class="mission-bar-label">🎯 미션 1~10</span>
+    <div class="mission-pills" id="missionPills"></div>
+  </nav>
+
+  <!-- 메인 작업 영역: 좌(코드) / 우(미리보기) -->
+  <main class="workspace">
+    <section class="pane editor-pane" aria-label="코드 에디터">
+      <div class="editor-tabs">
+        <div class="tab-buttons">
+          <button class="tab-btn active" data-tab="html">
+            <span class="dot-html"></span> HTML (뼈대)
+          </button>
+          <button class="tab-btn" data-tab="css">
+            <span class="dot-css"></span> CSS (꾸미기)
+          </button>
+        </div>
+        <span class="editor-status" id="editorStatus">Tab 키로 들여쓰기 · 자동 저장됨</span>
+      </div>
+
+      <div class="editor-body">
+        <div class="code-wrapper active" id="wrap-html">
+          <div class="line-numbers" id="lines-html">1</div>
+          <textarea class="code-input" id="code-html" spellcheck="false" aria-label="HTML 코드 입력"></textarea>
+        </div>
+
+        <div class="code-wrapper" id="wrap-css">
+          <div class="line-numbers" id="lines-css">1</div>
+          <textarea class="code-input" id="code-css" spellcheck="false" aria-label="CSS 코드 입력"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane preview-pane" aria-label="실시간 미리보기">
+      <div class="browser-bar">
+        <div class="window-dots" aria-hidden="true">
+          <span class="w-dot w-red"></span>
+          <span class="w-dot w-yellow"></span>
+          <span class="w-dot w-green"></span>
+        </div>
+        <div class="address-bar">
+          🔒 <span id="previewUrl">https://my-first-web.local/자기소개-카드</span>
+        </div>
+        <span class="preview-badge" id="previewBadge">실시간 ON</span>
+      </div>
+      <iframe
+        id="previewFrame"
+        class="preview-frame"
+        title="HTML/CSS 미리보기"
+        sandbox="allow-scripts allow-same-origin allow-popups"
+      ></iframe>
+    </section>
+  </main>
+
+  <!-- 하단 미션 팁 배너 -->
+  <footer class="tip-banner">
+    <div class="tip-left">
+      <span class="tip-pill" id="missionBadge">💡 오늘의 미션</span>
+      <p class="tip-text" id="tipText">
+        선생님이 미션을 열어주면 여기에 미션 내용이 나타납니다!
+      </p>
+    </div>
+    <button class="btn btn-soft" id="toggleHintBtn" style="display: none;">💡 힌트 보기</button>
+    <div class="hint-box" id="hintBox"></div>
+  </footer>
+
+  <!-- 모달 1: 작품 저장하기 -->
+  <div class="modal-backdrop" id="saveModal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-labelledby="saveModalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="saveModalTitle">💾 작품 저장하기</h2>
+        <button class="modal-close" data-close="saveModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="input-label" for="projectTitleInput">작품 제목을 입력해 주세요</label>
+        <input
+          type="text"
+          id="projectTitleInput"
+          class="text-input"
+          placeholder="예: 나만의 멋진 자기소개 카드"
+          maxlength="40"
+        />
+        <p style="font-size: 0.76rem; color: #64748b; margin-top: 8px;">
+          현재 브라우저의 [내 작품함]에 안전하게 저장됩니다.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="saveModal">취소</button>
+        <button class="btn btn-primary" id="confirmSaveBtn">저장 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 2: 내 작품함 -->
+  <div class="modal-backdrop" id="galleryModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-labelledby="galleryModalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="galleryModalTitle">📂 내 작품함</h2>
+        <button class="modal-close" data-close="galleryModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="project-list" id="projectList"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="galleryModal">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 3: 교사 모드 비밀번호 입력 -->
+  <div class="modal-backdrop" id="teacherAuthModal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-labelledby="teacherAuthTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="teacherAuthTitle">🔐 교사 모드 인증</h2>
+        <button class="modal-close" data-close="teacherAuthModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="input-label" for="teacherPasswordInput">교사용 비밀번호를 입력해 주세요</label>
+        <input
+          type="password"
+          id="teacherPasswordInput"
+          class="text-input"
+          placeholder="비밀번호 입력"
+          autocomplete="off"
+        />
+        <p id="teacherAuthError" style="font-size: 0.78rem; color: #ef4444; margin-top: 8px; display: none;">
+          비밀번호가 올바르지 않습니다.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="teacherAuthModal">취소</button>
+        <button class="btn btn-primary" id="teacherAuthSubmitBtn">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 4: 교사 컨트롤 패널 -->
+  <div class="modal-backdrop" id="teacherPanelModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-labelledby="teacherPanelTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="teacherPanelTitle">👩‍🏫 교사 미션 컨트롤 패널</h2>
+        <button class="modal-close" data-close="teacherPanelModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="teacher-toolbar">
+          <button class="btn btn-primary" id="openNextMissionBtn">▶ 다음 미션 열기</button>
+          <button class="btn btn-soft" id="openAllMissionsBtn">🔓 전체 열기</button>
+          <button class="btn btn-danger" id="lockAllMissionsBtn">🔒 전체 잠그기</button>
+          <button class="btn btn-success" id="openInboxFromTeacherBtn">
+            📥 학생 제출함 (<span id="inboxCountBadge">0</span>)
+          </button>
+        </div>
+        <div class="teacher-mission-list" id="teacherMissionList"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="teacherPanelModal">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 5: 학생 작품 제출하기 -->
+  <div class="modal-backdrop" id="submitWorkModal" aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-labelledby="submitWorkTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="submitWorkTitle">🚀 선생님께 제출하기</h2>
+        <button class="modal-close" data-close="submitWorkModal">✕</button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 12px;">
+        <div>
+          <label class="input-label" for="studentNameInput">학번 및 이름</label>
+          <input
+            type="text"
+            id="studentNameInput"
+            class="text-input"
+            placeholder="예: 10101 김코딩"
+            maxlength="30"
+          />
+        </div>
+        <div>
+          <label class="input-label" for="submitTitleInput">작품 제목</label>
+          <input
+            type="text"
+            id="submitTitleInput"
+            class="text-input"
+            placeholder="예: 나만의 자기소개 카드"
+            maxlength="40"
+          />
+        </div>
+        <p style="font-size: 0.76rem; color: #64748b;">
+          제출하면 선생님의 [학생 제출함]에 실시간으로 전송됩니다.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" data-close="submitWorkModal">취소</button>
+        <button class="btn btn-success" id="confirmSubmitBtn">제출하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 모달 6: 교사용 실시간 학생 제출함 -->
+  <div class="modal-backdrop" id="inboxModal" aria-hidden="true">
+    <div class="modal modal-xl" role="dialog" aria-labelledby="inboxModalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="inboxModalTitle">📥 학생 실시간 제출함 (<span id="inboxCountHeader">0</span>명)</h2>
+        <button class="modal-close" data-close="inboxModal">✕</button>
+      </div>
+      <div class="modal-body inbox-body">
+        <div class="inbox-sidebar" id="inboxList">
+          <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <p style="font-size: 0.85rem;">아직 제출된 작품이 없습니다.</p>
+          </div>
+        </div>
+        <div class="inbox-preview-area">
+          <div class="inbox-preview-bar">
+            <span class="inbox-preview-title" id="inboxPreviewTitle">왼쪽에서 학생 이름을 클릭하면 작품이 표시됩니다.</span>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn btn-soft" id="inboxLoadBtn" style="display: none;">에디터로 불러오기</button>
+              <button class="btn btn-danger" id="inboxDeleteBtn" style="display: none;">삭제</button>
+            </div>
+          </div>
+          <iframe
+            id="inboxPreviewFrame"
+            class="inbox-iframe"
+            title="학생 작품 미리보기"
+            sandbox="allow-scripts allow-same-origin allow-popups"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div class="toast" id="toast">알림 메시지</div>
+
+  <script>
+    // LocalStorage 키
+    const STORAGE_KEY_WORKS = 'corini_html_css_works_v1';
+    const STORAGE_KEY_DRAFT = 'corini_html_css_draft_v1';
+
+    // 김코딩의 소개 카드 미션 1~10단계 데이터
+    const MISSIONS = [
+      {
+        id: 1,
+        title: '이름 바꾸기',
+        desc: 'HTML 탭에서 <code>&lt;h1&gt;김코딩의 소개 카드&lt;/h1&gt;</code>를 내 이름이나 별명으로 바꿔보세요!',
+        hint: 'HTML 탭 4번째 줄 근처의 <code>&lt;h1&gt;...&lt;/h1&gt;</code> 태그 안의 글자를 지우고 내 이름을 적어보세요.'
+      },
+      {
+        id: 2,
+        title: '나만의 한 줄 소개',
+        desc: 'HTML 탭의 <code>&lt;p class="intro"&gt;</code> 소개글을 나를 표현하는 문장으로 바꿔보세요!',
+        hint: '<code>&lt;p class="intro"&gt;안녕! 나는 웹 개발자가 꿈인 중학생이야.&lt;/p&gt;</code> 안의 문장을 자유롭게 수정하세요.'
+      },
+      {
+        id: 3,
+        title: '배경색 변신',
+        desc: 'CSS 탭에서 <code>body</code>의 <code>background</code> 색상을 원하는 색으로 바꿔보세요!',
+        hint: '예: <code>background: #fef3c7;</code> 또는 <code>background: linear-gradient(135deg, #fbcfe8, #ddd6fe);</code>'
+      },
+      {
+        id: 4,
+        title: '글자 크기 키우기',
+        desc: 'CSS 탭에서 <code>h1</code>의 <code>font-size</code>를 키워서 이름을 더 돋보이게 만들어보세요!',
+        hint: 'CSS의 <code>h1 { ... }</code> 안에서 <code>font-size: 22px;</code>를 <code>32px</code> 등으로 키워보세요.'
+      },
+      {
+        id: 5,
+        title: '둥근 카드 만들기',
+        desc: 'CSS 탭에서 <code>.card</code>의 <code>border-radius</code> 숫자를 조절해 모서리를 더 둥글게 만들어보세요!',
+        hint: '<code>.card { border-radius: 24px; }</code>의 숫자를 <code>40px</code>이나 <code>8px</code>로 바꿔 비교해 보세요.'
+      },
+      {
+        id: 6,
+        title: '그림자 효과 주기',
+        desc: 'CSS 탭에서 <code>.card</code>의 <code>box-shadow</code>를 진하게 또는 다른 색으로 바꿔 입체감을 줘보세요!',
+        hint: '예: <code>box-shadow: 0 20px 45px rgba(236, 72, 153, 0.35);</code>처럼 색과 퍼짐 정도를 바꿔보세요.'
+      },
+      {
+        id: 7,
+        title: '좋아하는 것 추가',
+        desc: 'HTML 탭에서 <code>&lt;li&gt;</code> 태그를 하나 더 복사해서 내가 좋아하는 것 4번째 항목을 추가해보세요!',
+        hint: '<code>&lt;ul class="likes"&gt;</code> 안에 <code>&lt;li&gt;⚽ 축구하기&lt;/li&gt;</code>처럼 한 줄을 더 추가하면 됩니다.'
+      },
+      {
+        id: 8,
+        title: '버튼 색깔 바꾸기',
+        desc: 'CSS 탭에서 <code>.card-btn</code>의 배경색(<code>background</code>)과 글자색(<code>color</code>)을 바꿔보세요!',
+        hint: '<code>.card-btn { background: #10b981; color: white; }</code>처럼 원하는 색상 코드로 바꿔보세요.'
+      },
+      {
+        id: 9,
+        title: '마우스 올리면 반응',
+        desc: 'CSS 탭에서 <code>.card-btn:hover</code>에 마우스를 올렸을 때 색이 변하고 살짝 커지게 만들어보세요!',
+        hint: '<code>.card-btn:hover { background: #ec4899; transform: scale(1.08); }</code>를 수정해 보세요.'
+      },
+      {
+        id: 10,
+        title: '최종 보스: 프로필 사진',
+        desc: 'HTML 탭에서 이모지 <code>.avatar</code> 대신 <code>&lt;img&gt;</code> 태그로 멋진 프로필 이미지를 넣어보세요!',
+        hint: '<code>&lt;img src="https://placehold.co/100x100/6366f1/ffffff?text=ME" style="width:90px;border-radius:50%;" alt="프로필"&gt;</code>를 넣어보세요.'
+      }
+    ];
+
+    // 중학생 눈높이 기본 예제 3종
+    const PRESETS = {
+      card: {
+        url: 'https://my-first-web.local/자기소개-카드',
+        tip: 'HTML 탭에서 내 이름과 이모지를 바꾸고, CSS 탭에서 <code>border-radius</code> 숫자를 <code>40px</code>로 키우거나 배경색을 바꿔보세요!',
+        html: `<!-- 내 마음대로 글자와 이모지를 바꿔보세요! -->
+<div class="card">
+  <div class="avatar">😎</div>
+  <h1>김코딩의 소개 카드</h1>
+  <p class="intro">안녕! 나는 웹 개발자가 꿈인 중학생이야.</p>
+
+  <ul class="likes">
+    <li>🎮 게임하기</li>
+    <li>🎧 노래 듣기</li>
+    <li>🍜 라면 먹기</li>
+  </ul>
+
+  <button class="card-btn">친구 신청하기 ✨</button>
+</div>`,
+        css: `body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #e0e7ff, #f5f3ff);
+  font-family: 'Malgun Gothic', sans-serif;
+}
+
+.card {
+  background: white;
+  width: 300px;
+  padding: 28px;
+  border-radius: 24px; /* 숫자를 크게 바꾸면 더 둥글어져요! */
+  text-align: center;
+  box-shadow: 0 15px 35px rgba(99, 102, 241, 0.2);
+}
+
+.avatar {
+  font-size: 64px;
+  margin-bottom: 10px;
+}
+
+h1 {
+  font-size: 22px;
+  color: #1e293b;
+  margin: 0 0 8px 0;
+}
+
+.intro {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0 0 20px 0;
+}
+
+.likes {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.likes li {
+  background: #eef2ff;
+  color: #4f46e5;
+  padding: 10px;
+  border-radius: 12px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.card-btn {
+  width: 100%;
+  background: #6366f1;
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.card-btn:hover {
+  background: #4f46e5;
+  transform: scale(1.04);
+}`
+      },
+
+      button: {
+        url: 'https://my-first-web.local/마우스-반응-버튼',
+        tip: '오른쪽 버튼에 마우스를 올려보세요! CSS 탭의 <code>:hover</code> 안에 있는 <code>scale(1.15)</code>를 <code>scale(1.3) rotate(-3deg)</code>로 바꿔보세요!',
+        html: `<!-- 오른쪽 버튼 위에 마우스를 올려보세요! -->
+<div class="box">
+  <h2>마우스를 올려봐! 👇</h2>
+  <button class="magic-btn">눌러보지 않을래? ✨</button>
+  <p class="hint">CSS의 :hover 마법이 적용되어 있어요.</p>
+</div>`,
+        css: `body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #0f172a;
+  color: white;
+  font-family: 'Malgun Gothic', sans-serif;
+}
+
+.box {
+  text-align: center;
+}
+
+h2 {
+  font-size: 22px;
+  margin-bottom: 24px;
+  color: #e2e8f0;
+}
+
+.magic-btn {
+  background: #6366f1;
+  color: white;
+  border: none;
+  padding: 18px 36px;
+  font-size: 18px;
+  font-weight: bold;
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(99, 102, 241, 0.45);
+  transition: all 0.25s ease;
+}
+
+.magic-btn:hover {
+  background: #ec4899;
+  transform: scale(1.15);
+  box-shadow: 0 15px 35px rgba(236, 72, 153, 0.6);
+}
+
+.magic-btn:active {
+  transform: scale(0.95);
+}
+
+.hint {
+  margin-top: 24px;
+  font-size: 13px;
+  color: #94a3b8;
+}`
+      },
+
+      fanpage: {
+        url: 'https://my-first-web.local/나의-최애-팬페이지',
+        tip: 'HTML 탭에서 내가 좋아하는 아이돌·게임·캐릭터 이름으로 바꿔보세요! <code>.badge</code> 색깔을 바꾸거나 링크 주소를 직접 연결해도 좋아요.',
+        html: `<!-- 내가 좋아하는 아이돌, 게임, 애니로 바꿔보세요! -->
+<div class="page">
+  <span class="badge">🔥 MY FAVORITE</span>
+  <h1>최애 캐릭터 / 아이돌 소개</h1>
+  <p class="desc">
+    무대 위에서 빛나는 에너지와 멋진 노래가 매력 포인트!<br>
+    매일 영상 보면서 힐링하는 나의 최애 페이지입니다.
+  </p>
+
+  <div class="tags">
+    <span>#입덕완료</span>
+    <span>#갓벽함</span>
+    <span>#플레이리스트_1순위</span>
+  </div>
+
+  <a class="link-btn" href="https://www.youtube.com" target="_blank">
+    ▶ 유튜브 보러가기
+  </a>
+</div>`,
+        css: `body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(135deg, #4f46e5, #9333ea);
+  font-family: 'Malgun Gothic', sans-serif;
+  padding: 20px;
+}
+
+.page {
+  background: rgba(255, 255, 255, 0.95);
+  max-width: 420px;
+  width: 100%;
+  padding: 36px 28px;
+  border-radius: 26px;
+  text-align: center;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+}
+
+.badge {
+  display: inline-block;
+  background: #ffe4e6;
+  color: #e11d48;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+h1 {
+  font-size: 26px;
+  color: #1e293b;
+  margin: 0 0 12px 0;
+}
+
+.desc {
+  font-size: 14.5px;
+  color: #475569;
+  line-height: 1.6;
+  margin: 0 0 20px 0;
+}
+
+.tags {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.tags span {
+  background: #f1f5f9;
+  color: #4f46e5;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.link-btn {
+  display: inline-block;
+  background: #ff0000;
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  padding: 13px 26px;
+  border-radius: 12px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.link-btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}`
+      }
+    };
+
+    // DOM 참조
+    const codeHtml = document.getElementById('code-html');
+    const codeCss = document.getElementById('code-css');
+    const linesHtml = document.getElementById('lines-html');
+    const linesCss = document.getElementById('lines-css');
+    const previewFrame = document.getElementById('previewFrame');
+    const previewUrl = document.getElementById('previewUrl');
+    const previewBadge = document.getElementById('previewBadge');
+    const tipText = document.getElementById('tipText');
+    const missionBadge = document.getElementById('missionBadge');
+    const missionPills = document.getElementById('missionPills');
+    const toggleHintBtn = document.getElementById('toggleHintBtn');
+    const hintBox = document.getElementById('hintBox');
+    const syncBadge = document.getElementById('syncBadge');
+    const editorStatus = document.getElementById('editorStatus');
+    const autoRunToggle = document.getElementById('autoRunToggle');
+    const runBtn = document.getElementById('runBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const presetButtons = document.querySelectorAll('.preset-btn');
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const toast = document.getElementById('toast');
+
+    // 교사 모드 DOM
+    const openTeacherBtn = document.getElementById('openTeacherBtn');
+    const teacherAuthModal = document.getElementById('teacherAuthModal');
+    const teacherPasswordInput = document.getElementById('teacherPasswordInput');
+    const teacherAuthError = document.getElementById('teacherAuthError');
+    const teacherAuthSubmitBtn = document.getElementById('teacherAuthSubmitBtn');
+    const teacherPanelModal = document.getElementById('teacherPanelModal');
+    const teacherMissionList = document.getElementById('teacherMissionList');
+    const openNextMissionBtn = document.getElementById('openNextMissionBtn');
+    const openAllMissionsBtn = document.getElementById('openAllMissionsBtn');
+    const lockAllMissionsBtn = document.getElementById('lockAllMissionsBtn');
+
+    // 제출하기 & 실시간 제출함 DOM
+    const openSubmitBtn = document.getElementById('openSubmitBtn');
+    const submitWorkModal = document.getElementById('submitWorkModal');
+    const studentNameInput = document.getElementById('studentNameInput');
+    const submitTitleInput = document.getElementById('submitTitleInput');
+    const confirmSubmitBtn = document.getElementById('confirmSubmitBtn');
+    const openInboxFromTeacherBtn = document.getElementById('openInboxFromTeacherBtn');
+    const inboxModal = document.getElementById('inboxModal');
+    const inboxCountBadge = document.getElementById('inboxCountBadge');
+    const inboxCountHeader = document.getElementById('inboxCountHeader');
+    const inboxList = document.getElementById('inboxList');
+    const inboxPreviewTitle = document.getElementById('inboxPreviewTitle');
+    const inboxPreviewFrame = document.getElementById('inboxPreviewFrame');
+    const inboxLoadBtn = document.getElementById('inboxLoadBtn');
+    const inboxDeleteBtn = document.getElementById('inboxDeleteBtn');
+
+    // 저장/불러오기/파일 관련 DOM
+    const openSaveBtn = document.getElementById('openSaveBtn');
+    const openGalleryBtn = document.getElementById('openGalleryBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+    const importFileInput = document.getElementById('importFileInput');
+    const savedCount = document.getElementById('savedCount');
+    const saveModal = document.getElementById('saveModal');
+    const galleryModal = document.getElementById('galleryModal');
+    const projectTitleInput = document.getElementById('projectTitleInput');
+    const confirmSaveBtn = document.getElementById('confirmSaveBtn');
+    const projectList = document.getElementById('projectList');
+
+    let currentPresetKey = 'card';
+    let renderTimer = null;
+    let draftTimer = null;
+
+    // 실시간 미션 상태 & 제출함 상태
+    let unlockedMissions = Array(10).fill(false);
+    let selectedMissionId = null;
+    let hasInitializedMissionState = false;
+    let updateMissionStateInCloud = null;
+
+    let allSubmissions = [];
+    let activeSubmissionId = null;
+    let submitWorkToCloud = null;
+    let deleteSubmissionFromCloud = null;
+
+    // 토스트 알림
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2200);
+    }
+
+    // 줄 번호 업데이트
+    function updateLineNumbers(textarea, lineContainer) {
+      const count = textarea.value.split('\n').length;
+      let html = '';
+      for (let i = 1; i <= count; i++) {
+        html += i + '<br>';
+      }
+      lineContainer.innerHTML = html;
+    }
+
+    function syncScroll(textarea, lineContainer) {
+      lineContainer.scrollTop = textarea.scrollTop;
+    }
+
+    function handleTabKey(e, textarea, lineContainer) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const value = textarea.value;
+        textarea.value = value.substring(0, start) + '  ' + value.substring(end);
+        textarea.selectionStart = textarea.selectionEnd = start + 2;
+        updateLineNumbers(textarea, lineContainer);
+        scheduleDraftSave();
+        if (autoRunToggle.checked) scheduleRender();
+      }
+    }
+
+    // 미리보기 렌더링
+    function renderPreview() {
+      const docContent = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <style>${codeCss.value}</style>
+</head>
+<body>${codeHtml.value}</body>
+</html>`;
+      previewFrame.srcdoc = docContent;
+    }
+
+    function scheduleRender() {
+      clearTimeout(renderTimer);
+      renderTimer = setTimeout(renderPreview, 120);
+    }
+
+    // 자동 임시저장
+    function saveDraft() {
+      try {
+        const draft = {
+          html: codeHtml.value,
+          css: codeCss.value,
+          presetKey: currentPresetKey,
+          url: previewUrl.textContent,
+          updatedAt: new Date().toISOString()
+        };
+        localStorage.setItem(STORAGE_KEY_DRAFT, JSON.stringify(draft));
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        editorStatus.textContent = `자동 임시저장됨 (${hh}:${mm})`;
+      } catch (e) {}
+    }
+
+    function scheduleDraftSave() {
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(saveDraft, 400);
+    }
+
+    // 저장된 작품 목록 읽기/쓰기
+    function getSavedWorks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_WORKS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setSavedWorks(works) {
+      localStorage.setItem(STORAGE_KEY_WORKS, JSON.stringify(works));
+      updateSavedCount();
+    }
+
+    function updateSavedCount() {
+      savedCount.textContent = String(getSavedWorks().length);
+    }
+
+    function formatDateTime(isoString) {
+      const d = new Date(isoString);
+      if (isNaN(d.getTime())) return '';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}.${m}.${day} ${hh}:${mm}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // 내 작품함 렌더링
+    function renderGallery() {
+      const works = getSavedWorks();
+      if (works.length === 0) {
+        projectList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <p style="font-weight: 700; color: #334155;">아직 저장된 작품이 없어요!</p>
+            <p style="font-size: 0.85rem; margin-top: 6px;">상단의 <b>[💾 저장하기]</b> 버튼을 눌러 나만의 작품을 보관해 보세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      projectList.innerHTML = works.map((work) => `
+        <div class="project-item">
+          <div class="project-info">
+            <div class="project-name">${escapeHtml(work.title)}</div>
+            <div class="project-meta">저장 시간: ${formatDateTime(work.savedAt)}</div>
+          </div>
+          <div class="project-actions">
+            <button class="btn btn-soft" data-load-id="${escapeHtml(work.id)}">불러오기</button>
+            <button class="btn btn-danger" data-delete-id="${escapeHtml(work.id)}">삭제</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // 교사용 실시간 제출함 렌더링
+    function renderInbox() {
+      inboxCountBadge.textContent = String(allSubmissions.length);
+      inboxCountHeader.textContent = String(allSubmissions.length);
+
+      if (allSubmissions.length === 0) {
+        inboxList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📭</div>
+            <p style="font-size: 0.85rem;">아직 제출된 작품이 없습니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      inboxList.innerHTML = allSubmissions.map((s) => `
+        <div class="inbox-item ${s.id === activeSubmissionId ? 'active' : ''}" data-sub-id="${escapeHtml(s.id)}">
+          <div class="inbox-item-name">${escapeHtml(s.studentName)}</div>
+          <div class="inbox-item-title">${escapeHtml(s.title)}</div>
+          <div class="inbox-item-time">${formatDateTime(s.submittedAt)}</div>
+        </div>
+      `).join('');
+    }
+
+    function openSubmissionPreview(id) {
+      const s = allSubmissions.find((x) => x.id === id);
+      if (!s) return;
+      activeSubmissionId = id;
+      renderInbox();
+
+      inboxPreviewTitle.textContent = `${s.studentName} — ${s.title}`;
+      inboxPreviewFrame.srcdoc = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <style>${s.css || ''}</style>
+</head>
+<body>${s.html || ''}</body>
+</html>`;
+      inboxLoadBtn.style.display = 'inline-flex';
+      inboxDeleteBtn.style.display = 'inline-flex';
+    }
+
+    function openModal(el) {
+      el.classList.add('open');
+      el.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal(el) {
+      el.classList.remove('open');
+      el.setAttribute('aria-hidden', 'true');
+    }
+
+    function loadPreset(key, showNotice = false) {
+      const preset = PRESETS[key];
+      if (!preset) return;
+      currentPresetKey = key;
+
+      codeHtml.value = preset.html;
+      codeCss.value = preset.css;
+      previewUrl.textContent = preset.url;
+      tipText.innerHTML = preset.tip;
+
+      updateLineNumbers(codeHtml, linesHtml);
+      updateLineNumbers(codeCss, linesCss);
+      renderPreview();
+      saveDraft();
+
+      presetButtons.forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.preset === key);
+      });
+
+      if (showNotice) {
+        showToast('예제 코드가 초기 상태로 돌아왔어요!');
+      }
+    }
+
+    function exportHtmlFile() {
+      const fullHtml = `<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나의 HTML/CSS 작품</title>
+  <style>
+${codeCss.value}
+  </style>
+</head>
+<body>
+${codeHtml.value}
+</body>
+</html>`;
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `my-web-project-${new Date().toISOString().slice(0, 10)}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('완성된 .html 파일이 다운로드되었어요! ⬇');
+    }
+
+    function parseUploadedHtml(content) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(content, 'text/html');
+
+      const styleTags = doc.querySelectorAll('style');
+      let extractedCss = '';
+      styleTags.forEach((styleTag) => {
+        extractedCss += (styleTag.textContent || '').trim() + '\n\n';
+        styleTag.remove();
+      });
+
+      const extractedHtml = doc.body ? doc.body.innerHTML.trim() : content.trim();
+      return {
+        html: extractedHtml,
+        css: extractedCss.trim()
+      };
+    }
+
+    // 이벤트 연결
+    presetButtons.forEach((btn) => {
+      btn.addEventListener('click', () => loadPreset(btn.dataset.preset, false));
+    });
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        tabButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.code-wrapper').forEach((w) => w.classList.remove('active'));
+        document.getElementById(`wrap-${target}`).classList.add('active');
+      });
+    });
+
+    [
+      { el: codeHtml, lines: linesHtml },
+      { el: codeCss, lines: linesCss }
+    ].forEach(({ el, lines }) => {
+      el.addEventListener('input', () => {
+        updateLineNumbers(el, lines);
+        scheduleDraftSave();
+        if (autoRunToggle.checked) scheduleRender();
+      });
+      el.addEventListener('scroll', () => syncScroll(el, lines));
+      el.addEventListener('keydown', (e) => handleTabKey(e, el, lines));
+    });
+
+    autoRunToggle.addEventListener('change', () => {
+      if (autoRunToggle.checked) {
+        previewBadge.textContent = '실시간 ON';
+        previewBadge.style.color = '#10b981';
+        previewBadge.style.background = '#ecfdf5';
+        renderPreview();
+      } else {
+        previewBadge.textContent = '수동 모드';
+        previewBadge.style.color = '#64748b';
+        previewBadge.style.background = '#f1f5f9';
+      }
+    });
+
+    runBtn.addEventListener('click', () => {
+      renderPreview();
+      saveDraft();
+      showToast('코드가 화면에 반영되었어요! ✨');
+    });
+
+    resetBtn.addEventListener('click', () => {
+      loadPreset(currentPresetKey, true);
+    });
+
+    // 저장하기 모달
+    openSaveBtn.addEventListener('click', () => {
+      projectTitleInput.value = '';
+      openModal(saveModal);
+      setTimeout(() => projectTitleInput.focus(), 50);
+    });
+
+    confirmSaveBtn.addEventListener('click', () => {
+      const title = projectTitleInput.value.trim() || `나의 작품 ${getSavedWorks().length + 1}`;
+      const works = getSavedWorks();
+      works.unshift({
+        id: 'work_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        title,
+        html: codeHtml.value,
+        css: codeCss.value,
+        savedAt: new Date().toISOString()
+      });
+      setSavedWorks(works);
+      closeModal(saveModal);
+      showToast(`'${title}' 작품이 저장되었어요! 💾`);
+    });
+
+    projectTitleInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') confirmSaveBtn.click();
+    });
+
+    // 내 작품함 모달
+    openGalleryBtn.addEventListener('click', () => {
+      renderGallery();
+      openModal(galleryModal);
+    });
+
+    projectList.addEventListener('click', (e) => {
+      const loadBtn = e.target.closest('[data-load-id]');
+      const deleteBtn = e.target.closest('[data-delete-id]');
+
+      if (loadBtn) {
+        const work = getSavedWorks().find((w) => w.id === loadBtn.dataset.loadId);
+        if (!work) return;
+        codeHtml.value = work.html;
+        codeCss.value = work.css;
+        previewUrl.textContent = `https://my-first-web.local/${work.title}`;
+        updateLineNumbers(codeHtml, linesHtml);
+        updateLineNumbers(codeCss, linesCss);
+        renderPreview();
+        saveDraft();
+        presetButtons.forEach((b) => b.classList.remove('active'));
+        closeModal(galleryModal);
+        showToast(`'${work.title}' 작품을 불러왔어요! 📂`);
+      }
+
+      if (deleteBtn) {
+        const works = getSavedWorks().filter((w) => w.id !== deleteBtn.dataset.deleteId);
+        setSavedWorks(works);
+        renderGallery();
+        showToast('작품이 삭제되었습니다.');
+      }
+    });
+
+    // 파일 내보내기 / 올리기
+    exportBtn.addEventListener('click', exportHtmlFile);
+
+    importBtn.addEventListener('click', () => {
+      importFileInput.value = '';
+      importFileInput.click();
+    });
+
+    importFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = parseUploadedHtml(String(reader.result || ''));
+          codeHtml.value = parsed.html;
+          codeCss.value = parsed.css;
+          previewUrl.textContent = `https://my-first-web.local/${file.name}`;
+          updateLineNumbers(codeHtml, linesHtml);
+          updateLineNumbers(codeCss, linesCss);
+          renderPreview();
+          saveDraft();
+          presetButtons.forEach((b) => b.classList.remove('active'));
+          showToast(`'${file.name}' 파일을 불러왔어요! ⬆`);
+        } catch (err) {
+          showToast('파일을 읽는 중 오류가 발생했어요.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+
+    // [학생: 제출하기] 버튼 및 모달
+    openSubmitBtn.addEventListener('click', () => {
+      const savedName = localStorage.getItem('corini_last_student_name') || '';
+      studentNameInput.value = savedName;
+      submitTitleInput.value = '나의 HTML/CSS 작품';
+      openModal(submitWorkModal);
+      setTimeout(() => (savedName ? submitTitleInput : studentNameInput).focus(), 50);
+    });
+
+    confirmSubmitBtn.addEventListener('click', async () => {
+      const studentName = studentNameInput.value.trim();
+      const title = submitTitleInput.value.trim() || '나의 HTML/CSS 작품';
+      if (!studentName) {
+        showToast('학번과 이름을 입력해 주세요!');
+        studentNameInput.focus();
+        return;
+      }
+      if (typeof submitWorkToCloud !== 'function') {
+        showToast('실시간 서버에 연결 중입니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+
+      confirmSubmitBtn.disabled = true;
+      confirmSubmitBtn.textContent = '전송 중...';
+      try {
+        localStorage.setItem('corini_last_student_name', studentName);
+        await submitWorkToCloud({
+          studentName,
+          title,
+          html: codeHtml.value,
+          css: codeCss.value,
+          submittedAt: new Date().toISOString()
+        });
+        closeModal(submitWorkModal);
+        showToast(`✅ ${studentName} 학생의 작품이 제출되었습니다!`);
+      } catch (err) {
+        showToast('제출 중 오류가 발생했습니다. 다시 시도해 주세요.');
+      } finally {
+        confirmSubmitBtn.disabled = false;
+        confirmSubmitBtn.textContent = '제출하기';
+      }
+    });
+
+    // [교사: 학생 제출함] 이벤트
+    openInboxFromTeacherBtn.addEventListener('click', () => {
+      closeModal(teacherPanelModal);
+      renderInbox();
+      openModal(inboxModal);
+    });
+
+    inboxList.addEventListener('click', (e) => {
+      const item = e.target.closest('[data-sub-id]');
+      if (!item) return;
+      openSubmissionPreview(item.dataset.subId);
+    });
+
+    inboxLoadBtn.addEventListener('click', () => {
+      const s = allSubmissions.find((x) => x.id === activeSubmissionId);
+      if (!s) return;
+      codeHtml.value = s.html || '';
+      codeCss.value = s.css || '';
+      previewUrl.textContent = `https://my-first-web.local/${s.studentName}-${s.title}`;
+      updateLineNumbers(codeHtml, linesHtml);
+      updateLineNumbers(codeCss, linesCss);
+      renderPreview();
+      closeModal(inboxModal);
+      showToast(`'${s.studentName}' 학생의 작품을 에디터로 불러왔습니다!`);
+    });
+
+    inboxDeleteBtn.addEventListener('click', async () => {
+      const s = allSubmissions.find((x) => x.id === activeSubmissionId);
+      if (!s || typeof deleteSubmissionFromCloud !== 'function') return;
+      if (!confirm(`${s.studentName} 학생의 제출물을 삭제할까요?`)) return;
+      await deleteSubmissionFromCloud(s.id);
+      activeSubmissionId = null;
+      inboxPreviewTitle.textContent = '왼쪽에서 학생 이름을 클릭하면 작품이 표시됩니다.';
+      inboxPreviewFrame.srcdoc = '';
+      inboxLoadBtn.style.display = 'none';
+      inboxDeleteBtn.style.display = 'none';
+      showToast('제출물이 삭제되었습니다.');
+    });
+
+    // 모달 닫기
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.close);
+        if (target) closeModal(target);
+      });
+    });
+
+    [saveModal, galleryModal, teacherAuthModal, teacherPanelModal, submitWorkModal, inboxModal].forEach((backdrop) => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) closeModal(backdrop);
+      });
+    });
+
+    // ===== 미션 바 & 하단 미션 표시 =====
+    function renderMissionBar() {
+      missionPills.innerHTML = MISSIONS.map((m, idx) => {
+        const isUnlocked = Boolean(unlockedMissions[idx]);
+        const isActive = selectedMissionId === m.id && isUnlocked;
+        const cls = ['mission-pill', isUnlocked ? 'unlocked' : 'locked', isActive ? 'active' : ''].join(' ');
+        const icon = isUnlocked ? '🔓' : '🔒';
+        return `<button class="${cls}" data-mission-id="${m.id}" title="${isUnlocked ? m.title : '선생님이 곧 열어줍니다'}">${icon} 미션 ${m.id}</button>`;
+      }).join('');
+    }
+
+    function renderSelectedMission() {
+      hintBox.classList.remove('open');
+      toggleHintBtn.textContent = '💡 힌트 보기';
+
+      if (!selectedMissionId) {
+        const firstUnlockedIdx = unlockedMissions.findIndex(Boolean);
+        if (firstUnlockedIdx === -1) {
+          missionBadge.textContent = '🔒 대기 중';
+          tipText.innerHTML = '선생님이 미션을 열어주면 여기에 미션 내용이 나타납니다!';
+          toggleHintBtn.style.display = 'none';
+          return;
+        }
+        selectedMissionId = MISSIONS[firstUnlockedIdx].id;
+      }
+
+      const idx = selectedMissionId - 1;
+      const mission = MISSIONS[idx];
+      if (!mission || !unlockedMissions[idx]) {
+        missionBadge.textContent = `🔒 미션 ${selectedMissionId} 잠김`;
+        tipText.innerHTML = '선생님이 곧 열어줍니다. 조금만 기다려 주세요!';
+        toggleHintBtn.style.display = 'none';
+        return;
+      }
+
+      missionBadge.textContent = `🔓 미션 ${mission.id}: ${mission.title}`;
+      tipText.innerHTML = mission.desc;
+      hintBox.innerHTML = `<strong>힌트:</strong> ${mission.hint}`;
+      toggleHintBtn.style.display = 'inline-flex';
+    }
+
+    function renderTeacherPanel() {
+      teacherMissionList.innerHTML = MISSIONS.map((m, idx) => {
+        const isOpen = Boolean(unlockedMissions[idx]);
+        return `
+          <div class="teacher-mission-row ${isOpen ? 'is-open' : ''}">
+            <div class="teacher-mission-info">
+              <div class="teacher-mission-title">${isOpen ? '🔓' : '🔒'} 미션 ${m.id}. ${m.title}</div>
+              <div class="teacher-mission-desc">${m.desc.replace(/<[^>]*>/g, '')}</div>
+            </div>
+            <button class="btn ${isOpen ? 'btn-danger' : 'btn-soft'}" data-toggle-mission="${idx}">
+              ${isOpen ? '잠그기' : '열기'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyMissionState(newStates) {
+      const prevStates = unlockedMissions.slice();
+      unlockedMissions = MISSIONS.map((_, i) => Boolean(newStates && newStates[i]));
+
+      if (hasInitializedMissionState) {
+        const newlyOpened = [];
+        for (let i = 0; i < 10; i++) {
+          if (!prevStates[i] && unlockedMissions[i]) newlyOpened.push(i + 1);
+        }
+        if (newlyOpened.length > 0) {
+          selectedMissionId = newlyOpened[newlyOpened.length - 1];
+          showToast(`🎉 미션 ${newlyOpened.join(', ')}번이 열렸습니다!`);
+        }
+      } else {
+        hasInitializedMissionState = true;
+      }
+
+      renderMissionBar();
+      renderSelectedMission();
+      renderTeacherPanel();
+    }
+
+    async function persistMissionState(nextStates) {
+      applyMissionState(nextStates);
+      if (typeof updateMissionStateInCloud === 'function') {
+        await updateMissionStateInCloud(nextStates);
+      }
+    }
+
+    missionPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-mission-id]');
+      if (!btn) return;
+      const id = Number(btn.dataset.missionId);
+      if (!unlockedMissions[id - 1]) {
+        showToast('🔒 선생님이 곧 열어줍니다!');
+        return;
+      }
+      selectedMissionId = id;
+      renderMissionBar();
+      renderSelectedMission();
+    });
+
+    toggleHintBtn.addEventListener('click', () => {
+      const isOpen = hintBox.classList.toggle('open');
+      toggleHintBtn.textContent = isOpen ? '🙈 힌트 숨기기' : '💡 힌트 보기';
+    });
+
+    openTeacherBtn.addEventListener('click', () => {
+      teacherPasswordInput.value = '';
+      teacherAuthError.style.display = 'none';
+      openModal(teacherAuthModal);
+      setTimeout(() => teacherPasswordInput.focus(), 50);
+    });
+
+    function verifyTeacherPassword() {
+      if (teacherPasswordInput.value.trim() === '1111') {
+        closeModal(teacherAuthModal);
+        renderTeacherPanel();
+        openModal(teacherPanelModal);
+      } else {
+        teacherAuthError.style.display = 'block';
+        teacherPasswordInput.select();
+      }
+    }
+
+    teacherAuthSubmitBtn.addEventListener('click', verifyTeacherPassword);
+    teacherPasswordInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyTeacherPassword();
+    });
+
+    teacherMissionList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-toggle-mission]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.toggleMission);
+      const next = unlockedMissions.slice();
+      next[idx] = !next[idx];
+      persistMissionState(next);
+    });
+
+    openNextMissionBtn.addEventListener('click', () => {
+      const nextIdx = unlockedMissions.findIndex((v) => !v);
+      if (nextIdx === -1) {
+        showToast('모든 미션(1~10)이 이미 열려 있습니다!');
+        return;
+      }
+      const next = unlockedMissions.slice();
+      next[nextIdx] = true;
+      persistMissionState(next);
+    });
+
+    openAllMissionsBtn.addEventListener('click', () => {
+      persistMissionState(Array(10).fill(true));
+      showToast('모든 미션이 공개되었습니다! 🔓');
+    });
+
+    lockAllMissionsBtn.addEventListener('click', () => {
+      persistMissionState(Array(10).fill(false));
+      selectedMissionId = null;
+      showToast('모든 미션이 잠겼습니다. 🔒');
+    });
+
+    // 앱 시작
+    window.addEventListener('DOMContentLoaded', () => {
+      updateSavedCount();
+      renderMissionBar();
+      renderSelectedMission();
+      try {
+        const rawDraft = localStorage.getItem(STORAGE_KEY_DRAFT);
+        if (rawDraft) {
+          const draft = JSON.parse(rawDraft);
+          if (draft && typeof draft.html === 'string' && typeof draft.css === 'string') {
+            currentPresetKey = draft.presetKey && PRESETS[draft.presetKey] ? draft.presetKey : 'card';
+            codeHtml.value = draft.html;
+            codeCss.value = draft.css;
+            previewUrl.textContent = draft.url || PRESETS[currentPresetKey].url;
+            tipText.innerHTML = PRESETS[currentPresetKey].tip;
+            updateLineNumbers(codeHtml, linesHtml);
+            updateLineNumbers(codeCss, linesCss);
+            renderPreview();
+            presetButtons.forEach((btn) => {
+              btn.classList.toggle('active', btn.dataset.preset === currentPresetKey);
+            });
+            showToast('마지막으로 작업하던 코드를 불러왔어요! ✨');
+            return;
+          }
+        }
+      } catch (e) {}
+      loadPreset('card', false);
+    });
+  </script>
+
+  <!-- Firebase Firestore 실시간 미션 & 학생 제출함 동기화 모듈 -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      onSnapshot,
+      setDoc,
+      collection,
+      addDoc,
+      deleteDoc,
+      query,
+      orderBy
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const badge = document.getElementById('syncBadge');
+
+    async function initRealtimeMissions() {
+      try {
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = {
+          apiKey: "AIzaSyAN7J5EEr8TRQIGqmOpDksBiT_CGnBH5AU",
+          authDomain: "funclass-229b7.firebaseapp.com",
+          projectId: "funclass-229b7",
+          storageBucket: "funclass-229b7.firebasestorage.app",
+          messagingSenderId: "399596917888",
+          appId: "1:399596917888:web:b922777b171f3e36fc0265",
+          measurementId: "G-DSLPPG0NDK"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        const user = auth.currentUser;
+        if (!user) return;
+
+        // 1. 미션 상태 문서 경로
+        const missionDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'classroom', 'missions');
+
+        updateMissionStateInCloud = async (states) => {
+          if (!auth.currentUser) return;
+          try {
+            await setDoc(missionDocRef, {
+              unlocked: states,
+              updatedAt: new Date().toISOString()
+            });
+          } catch (err) {
+            console.error('미션 상태 저장 실패:', err);
+            showToast('실시간 저장 중 오류가 발생했습니다.');
+          }
+        };
+
+        onSnapshot(
+          missionDocRef,
+          (snapshot) => {
+            badge.textContent = '🟢 실시간 연동 ON';
+            badge.classList.add('live');
+            if (snapshot.exists()) {
+              const data = snapshot.data();
+              if (Array.isArray(data.unlocked)) {
+                applyMissionState(data.unlocked);
+              }
+            }
+          },
+          (error) => {
+            console.error('실시간 구독 오류:', error);
+            badge.textContent = '⚠ 연동 오류';
+            badge.classList.remove('live');
+          }
+        );
+
+        // 2. 학생 작품 제출함 컬렉션 경로
+        const submissionsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'classroom', 'missions', 'submissions');
+
+        submitWorkToCloud = async (payload) => {
+          await addDoc(submissionsColRef, payload);
+        };
+
+        deleteSubmissionFromCloud = async (id) => {
+          await deleteDoc(doc(submissionsColRef, id));
+        };
+
+        onSnapshot(
+          query(submissionsColRef, orderBy('submittedAt', 'desc')),
+          (snap) => {
+            allSubmissions = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderInbox();
+          },
+          (error) => {
+            console.error('제출함 구독 오류:', error);
+          }
+        );
+      } catch (err) {
+        console.error('Firebase 초기화 오류:', err);
+        badge.textContent = '⚠ 로컬 모드';
+      }
+    }
+
+    initRealtimeMissions();
+  </script>
+</body>
+</html>
